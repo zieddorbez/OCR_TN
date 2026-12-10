@@ -47,7 +47,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 COPY packages/ocr_contracts /src/packages/ocr_contracts
 COPY ocr-worker /src/ocr-worker
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install /src/packages/ocr_contracts /src/ocr-worker \
+    pip install /src/packages/ocr_contracts "/src/ocr-worker[worker]" \
  && python -c "import cv2, pymupdf, paddle, paddleocr, celery, boto3; print('imports OK', cv2.__version__, paddle.__version__)"
 
 # ---------------------------------------------------------------------------

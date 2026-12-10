@@ -94,3 +94,28 @@ OCR_TEST_DATABASE_URL=postgresql+psycopg://compta:…@localhost:5432/compta_test
 # Dans l'image, avec les vrais modèles (CI) : inclut le test d'OCR réel
 docker build -f docker/ocr-worker.Dockerfile --target test -t ocr-worker:test . && docker run --rm ocr-worker:test
 ```
+
+### Embarquer le moteur dans une autre application
+
+Le moteur de lecture (`lire_document` + `extraire`) n'a besoin ni de Celery, ni
+de la base, ni du stockage S3 : ceux-ci sont dans l'extra `worker` (installé
+par l'image Docker et par `[dev]`). Pour l'utiliser comme bibliothèque :
+
+```bash
+pip install paddlepaddle==3.3.1 \
+  "ocr-contracts @ git+https://github.com/zieddorbez/OCR_TN@<commit>#subdirectory=packages/ocr_contracts" \
+  "ocr-worker @ git+https://github.com/zieddorbez/OCR_TN@<commit>#subdirectory=ocr-worker"
+```
+
+```python
+from ocr_worker.config import Settings
+from ocr_worker.extraction import ContexteExtraction, extraire
+from ocr_worker.lecture import lire_document
+
+lecture = lire_document(octets, "application/pdf", Settings())
+facture = extraire(lecture.resultat, ContexteExtraction(matricule_societe="1234567APM000")).facture
+```
+
+Les boîtes (`Champ.bbox`) sont relatives aux pages **pré-traitées**
+(`lecture.pages[i].jpeg`) : afficher ces images-là pour que les surlignages
+tombent juste sur les photos redressées.
