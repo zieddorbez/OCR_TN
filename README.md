@@ -39,11 +39,12 @@ Profil `llm` en plus pour Ollama + Qwen2.5-7B (GPU recommandé).
 | `ocr-api/ocr_api/` | Endpoints FastAPI : dépôt présigné + SHA-256, suivi, correction revalidée, validation, relance | 5 ✅ |
 | `ocr_contracts/stockage.py` | Client S3 partagé API / worker (URL de dépôt avec somme signée) | 5 ✅ |
 | `docker/ocr-api.Dockerfile` | Image de l'API autonome (profil compose `api`) | 5 ✅ |
+| `ocr-worker/ocr_worker/evaluation/` | Banc d'évaluation : justesse par champ, faux auto, calibrage du seuil | — |
 | `ocr-web/src/api/` | Client TypeScript (types générés depuis l'OpenAPI), dépôt présigné avec progression | 6 ✅ |
 | `ocr-web/src/capture/` | Capture Capacitor (appareil photo / galerie) ou fichier web, recadrage + rotation | 6 ✅ |
 | `ocr-web/src/validation/` | Écran de validation : image + cadres rouge/vert, formulaire, équilibre en direct, forçage motivé | 6 ✅ |
 
-Documentation : `docs/deploiement-cloud.md`, `docs/modele-donnees.md`, `docs/extraction-validation.md`, `docs/api.md`, `docs/frontend.md`.
+Documentation : `docs/deploiement-cloud.md`, `docs/modele-donnees.md`, `docs/extraction-validation.md`, `docs/api.md`, `docs/frontend.md`, `docs/evaluation.md`.
 
 ## Tests
 
@@ -57,8 +58,9 @@ sur chaque pull request :
 | `worker-api` | tests du worker et de l'API sur PostgreSQL ; vérifie que `openapi.json` est à jour |
 | `web` | types générés à jour, `typecheck`, Vitest, build de la démo |
 
-Le test d'OCR réel (`test_paddle_reel`) est ignoré en CI : il demande les modèles
-PaddleOCR et tourne dans l'image Docker du worker.
+Le test d'OCR réel (`test_paddle_reel`) est ignoré dans ce workflow ; il tourne dans
+`.github/workflows/ocr-reel.yml`, qui construit l'image du worker avec les modèles et
+lance aussi le banc d'évaluation (`docs/evaluation.md`).
 
 ```bash
 pip install -e "packages/ocr_contracts[migrations,dev]"

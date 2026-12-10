@@ -1,0 +1,78 @@
+name: OCR réel (image + modèles)
+
+# Construit l'image du worker AVEC les modèles PaddleOCR (téléchargés au build,
+# mis en cache), lance les tests dans l'image dont l'OCR réel, puis le banc
+# d'évaluation sur le corpus synthétique (scans, photos, cachets).
+# Lourd (~1,5 Go d'image) : seulement quand le worker ou les contrats changent.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ocr-worker/**"
+      - "packages/ocr_contracts/**"
+      - "docker/ocr-worker.Dockerfile"
+      - ".github/workflows/ocr-reel.yml"
+  pull_request:
+    paths:
+      - "ocr-worker/**"
+      - "packages/ocr_contracts/**"
+      - "docker/ocr-worker.Dockerfile"
+      - ".github/workflows/ocr-reel.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ocr-reel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ocr-reel:
+    name: Tests OCR réel + banc d'évaluation
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Image de test (modèles intégrés)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/ocr-worker.Dockerfile
+          target: test
+          build-args: MODELS_SOURCE=download
+          load: true
+          tags: ocr-worker:test
+          cache-from: type=gha,scope=ocr-worker
+          cache-to: type=gha,mode=max,scope=ocr-worker
+
+      - name: Tests dans l'image (OCR réel inclus)
+        run: |
+          docker run --rm ocr-worker:test sh -c '
+            test -d "$PADDLE_PDX_CACHE_HOME/official_models/PP-OCRv6_medium_rec" \
+              || { echo "::error::modèles absents de l image"; exit 1; }
+            python -m pytest -q -rs /home/ocr/tests'
+
+      - name: Banc d'évaluation (corpus synthétique)
+        run: |
+          mkdir -p rapport && chmod 777 rapport
+          docker run --rm -v "$PWD/rapport:/rapport" ocr-worker:test sh -c '
+            python -m ocr_worker.evaluation generer /tmp/corpus &&
+            python -m ocr_worker.evaluation evaluer /tmp/corpus \
+              -o /rapport/rapport.json --markdown /rapport/rapport.md \
+              --date-reference 2026-12-10 --max-faux-auto 0'
+
+      - name: Résumé
+        if: always()
+        run: test -f rapport/rapport.md && cat rapport/rapport.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rapport-evaluation
+          path: rapport/
+          if-no-files-found: ignore

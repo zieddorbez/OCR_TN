@@ -30,3 +30,7 @@ models/
 # Divers
 .DS_Store
 *.log
+
+# Corpus de factures réelles pour le banc d’évaluation (ne pas commiter)
+eval-corpus/
+rapport/
