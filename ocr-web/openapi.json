@@ -1,0 +1,3907 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Module OCR – factures fournisseurs",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/ocr/v1/documents": {
+   "post": {
+    "tags": [
+     "OCR factures fournisseurs"
+    ],
+    "summary": "Creer Document",
+    "description": "Étape 1 du dépôt : déclare le fichier (empreinte SHA-256 calculée par le\nclient) et reçoit une URL de dépôt direct vers le stockage.",
+    "operationId": "creer_document_ocr_v1_documents_post",
+    "parameters": [
+     {
+      "name": "x-societe-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Id"
+      }
+     },
+     {
+      "name": "x-utilisateur-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Utilisateur-Id"
+      }
+     },
+     {
+      "name": "x-societe-matricule",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Matricule"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreationDocument"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CreationReponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Document inconnu (ou d'une autre société)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Statut incompatible avec l'action",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Version périmée (If-Match)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "428": {
+      "description": "If-Match requis",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      },
+      "description": "Request Entity Too Large"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "OCR factures fournisseurs"
+    ],
+    "summary": "Lister Documents",
+    "description": "Documents de la société, du plus récent au plus ancien (pagination par curseur).",
+    "operationId": "lister_documents_ocr_v1_documents_get",
+    "parameters": [
+     {
+      "name": "statut",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/StatutDocument"
+         }
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Statut"
+      }
+     },
+     {
+      "name": "fournisseur_matricule",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 13
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Fournisseur Matricule"
+      }
+     },
+     {
+      "name": "limite",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limite"
+      }
+     },
+     {
+      "name": "curseur",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Curseur"
+      }
+     },
+     {
+      "name": "x-societe-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Id"
+      }
+     },
+     {
+      "name": "x-utilisateur-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Utilisateur-Id"
+      }
+     },
+     {
+      "name": "x-societe-matricule",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Matricule"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PageDocuments"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ocr/v1/documents/{document_id}/depot-termine": {
+   "post": {
+    "tags": [
+     "OCR factures fournisseurs"
+    ],
+    "summary": "Depot Termine",
+    "description": "Étape 2 : le client a fini son PUT. On vérifie taille et SHA-256 de\nl'objet stocké, puis on lance le traitement. Idempotent : rappeler cet\nendpoint après un 503 renvoie la tâche.",
+    "operationId": "depot_termine_ocr_v1_documents__document_id__depot_termine_post",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "x-societe-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Id"
+      }
+     },
+     {
+      "name": "x-utilisateur-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Utilisateur-Id"
+      }
+     },
+     {
+      "name": "x-societe-matricule",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Matricule"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/LancementTraitement"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Corps"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentDetail"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Document inconnu (ou d'une autre société)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Statut incompatible avec l'action",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Version périmée (If-Match)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "428": {
+      "description": "If-Match requis",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/ocr/v1/documents/{document_id}/fichier": {
+   "put": {
+    "tags": [
+     "OCR factures fournisseurs"
+    ],
+    "summary": "Deposer Fichier",
+    "description": "Dépôt via l'API (multipart) : stockage sans URL présignée, ou réseau\nmobile ne joignant pas le bucket. Mêmes contrôles que le dépôt direct.",
+    "operationId": "deposer_fichier_ocr_v1_documents__document_id__fichier_put",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "use_llm",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Use Llm"
+      }
+     },
+     {
+      "name": "x-societe-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Id"
+      }
+     },
+     {
+      "name": "x-utilisateur-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Utilisateur-Id"
+      }
+     },
+     {
+      "name": "x-societe-matricule",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Matricule"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_deposer_fichier_ocr_v1_documents__document_id__fichier_put"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentDetail"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Document inconnu (ou d'une autre société)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Statut incompatible avec l'action",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Version périmée (If-Match)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "428": {
+      "description": "If-Match requis",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      },
+      "description": "Request Entity Too Large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/ocr/v1/documents/compteurs": {
+   "get": {
+    "tags": [
+     "OCR factures fournisseurs"
+    ],
+    "summary": "Compter Documents",
+    "description": "Nombre de documents par statut (badges de l'interface).",
+    "operationId": "compter_documents_ocr_v1_documents_compteurs_get",
+    "parameters": [
+     {
+      "name": "x-societe-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Id"
+      }
+     },
+     {
+      "name": "x-utilisateur-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Utilisateur-Id"
+      }
+     },
+     {
+      "name": "x-societe-matricule",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Matricule"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": {
+          "type": "integer"
+         },
+         "propertyNames": {
+          "$ref": "#/components/schemas/StatutDocument"
+         },
+         "title": "Response Compter Documents Ocr V1 Documents Compteurs Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ocr/v1/documents/{document_id}": {
+   "get": {
+    "tags": [
+     "OCR factures fournisseurs"
+    ],
+    "summary": "Lire Document",
+    "operationId": "lire_document_ocr_v1_documents__document_id__get",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "x-societe-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Id"
+      }
+     },
+     {
+      "name": "x-utilisateur-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Utilisateur-Id"
+      }
+     },
+     {
+      "name": "x-societe-matricule",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Matricule"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentDetail"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Document inconnu (ou d'une autre société)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Statut incompatible avec l'action",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Version périmée (If-Match)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "428": {
+      "description": "If-Match requis",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "OCR factures fournisseurs"
+    ],
+    "summary": "Supprimer",
+    "description": "Supprime un document non validé (doublon, mauvais fichier). Une facture\nVALIDE est une pièce comptable : conservation légale, suppression refusée.",
+    "operationId": "supprimer_ocr_v1_documents__document_id__delete",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "if-match",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Version attendue, ex. \"3\"",
+       "title": "If-Match"
+      },
+      "description": "Version attendue, ex. \"3\""
+     },
+     {
+      "name": "x-societe-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Id"
+      }
+     },
+     {
+      "name": "x-utilisateur-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Utilisateur-Id"
+      }
+     },
+     {
+      "name": "x-societe-matricule",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Matricule"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "404": {
+      "description": "Document inconnu (ou d'une autre société)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Statut incompatible avec l'action",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Version périmée (If-Match)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "428": {
+      "description": "If-Match requis",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ocr/v1/documents/{document_id}/ocr": {
+   "get": {
+    "tags": [
+     "OCR factures fournisseurs"
+    ],
+    "summary": "Texte Ocr",
+    "operationId": "texte_ocr_ocr_v1_documents__document_id__ocr_get",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "x-societe-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Id"
+      }
+     },
+     {
+      "name": "x-utilisateur-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Utilisateur-Id"
+      }
+     },
+     {
+      "name": "x-societe-matricule",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Matricule"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TexteOCR"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Document inconnu (ou d'une autre société)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Statut incompatible avec l'action",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Version périmée (If-Match)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "428": {
+      "description": "If-Match requis",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ocr/v1/documents/{document_id}/pages/{numero}/image": {
+   "get": {
+    "tags": [
+     "OCR factures fournisseurs"
+    ],
+    "summary": "Image Page",
+    "description": "Image redressée de la page (celle sur laquelle portent les bbox).",
+    "operationId": "image_page_ocr_v1_documents__document_id__pages__numero__image_get",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "numero",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Numero"
+      }
+     },
+     {
+      "name": "x-societe-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Id"
+      }
+     },
+     {
+      "name": "x-utilisateur-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Utilisateur-Id"
+      }
+     },
+     {
+      "name": "x-societe-matricule",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Matricule"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "404": {
+      "description": "Document inconnu (ou d'une autre société)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Statut incompatible avec l'action",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Version périmée (If-Match)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "428": {
+      "description": "If-Match requis",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ocr/v1/documents/{document_id}/original": {
+   "get": {
+    "tags": [
+     "OCR factures fournisseurs"
+    ],
+    "summary": "Fichier Original",
+    "operationId": "fichier_original_ocr_v1_documents__document_id__original_get",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "x-societe-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Id"
+      }
+     },
+     {
+      "name": "x-utilisateur-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Utilisateur-Id"
+      }
+     },
+     {
+      "name": "x-societe-matricule",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Matricule"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "404": {
+      "description": "Document inconnu (ou d'une autre société)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Statut incompatible avec l'action",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Version périmée (If-Match)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "428": {
+      "description": "If-Match requis",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ocr/v1/documents/{document_id}/correction": {
+   "put": {
+    "tags": [
+     "OCR factures fournisseurs"
+    ],
+    "summary": "Corriger",
+    "description": "Enregistre les valeurs corrigées et les revalide immédiatement.\nLe document reste A_VERIFIER tant qu'il n'est pas explicitement validé.",
+    "operationId": "corriger_ocr_v1_documents__document_id__correction_put",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "if-match",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Version attendue, ex. \"3\"",
+       "title": "If-Match"
+      },
+      "description": "Version attendue, ex. \"3\""
+     },
+     {
+      "name": "x-societe-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Id"
+      }
+     },
+     {
+      "name": "x-utilisateur-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Utilisateur-Id"
+      }
+     },
+     {
+      "name": "x-societe-matricule",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Matricule"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Correction"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultatRevalidation"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Document inconnu (ou d'une autre société)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Statut incompatible avec l'action",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Version périmée (If-Match)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "428": {
+      "description": "If-Match requis",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ocr/v1/documents/{document_id}/valider": {
+   "post": {
+    "tags": [
+     "OCR factures fournisseurs"
+    ],
+    "summary": "Valider",
+    "description": "Validation par le comptable. Anomalie bloquante -> 422, sauf `forcer`\navec un motif (conservé pour l'audit). Les zones confirmées ou désignées\nalimentent la mémoire fournisseur (tâche asynchrone).",
+    "operationId": "valider_ocr_v1_documents__document_id__valider_post",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "if-match",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Version attendue, ex. \"3\"",
+       "title": "If-Match"
+      },
+      "description": "Version attendue, ex. \"3\""
+     },
+     {
+      "name": "x-societe-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Id"
+      }
+     },
+     {
+      "name": "x-utilisateur-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Utilisateur-Id"
+      }
+     },
+     {
+      "name": "x-societe-matricule",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Matricule"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Validation"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentDetail"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Document inconnu (ou d'une autre société)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Statut incompatible avec l'action",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Version périmée (If-Match)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "428": {
+      "description": "If-Match requis",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/ocr/v1/documents/{document_id}/rouvrir": {
+   "post": {
+    "tags": [
+     "OCR factures fournisseurs"
+    ],
+    "summary": "Rouvrir",
+    "description": "Repasse une facture validée en A_VERIFIER (avant export comptable).",
+    "operationId": "rouvrir_ocr_v1_documents__document_id__rouvrir_post",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "if-match",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Version attendue, ex. \"3\"",
+       "title": "If-Match"
+      },
+      "description": "Version attendue, ex. \"3\""
+     },
+     {
+      "name": "x-societe-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Id"
+      }
+     },
+     {
+      "name": "x-utilisateur-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Utilisateur-Id"
+      }
+     },
+     {
+      "name": "x-societe-matricule",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Matricule"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentDetail"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Document inconnu (ou d'une autre société)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Statut incompatible avec l'action",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Version périmée (If-Match)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "428": {
+      "description": "If-Match requis",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ocr/v1/documents/{document_id}/relancer": {
+   "post": {
+    "tags": [
+     "OCR factures fournisseurs"
+    ],
+    "summary": "Relancer",
+    "description": "Relance l'OCR (après une erreur, ou pour essayer le repli LLM).\nLa correction en cours est abandonnée.",
+    "operationId": "relancer_ocr_v1_documents__document_id__relancer_post",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "if-match",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Version attendue, ex. \"3\"",
+       "title": "If-Match"
+      },
+      "description": "Version attendue, ex. \"3\""
+     },
+     {
+      "name": "x-societe-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Id"
+      }
+     },
+     {
+      "name": "x-utilisateur-id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Utilisateur-Id"
+      }
+     },
+     {
+      "name": "x-societe-matricule",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Societe-Matricule"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/LancementTraitement"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Corps"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentDetail"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Document inconnu (ou d'une autre société)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Statut incompatible avec l'action",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "Version périmée (If-Match)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "428": {
+      "description": "If-Match requis",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erreur"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Anomalie": {
+    "properties": {
+     "code": {
+      "$ref": "#/components/schemas/CodeAnomalie"
+     },
+     "severite": {
+      "$ref": "#/components/schemas/Severite"
+     },
+     "champ": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Champ",
+      "description": "Chemin du champ (CheminChamp)"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "attendu": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Attendu"
+     },
+     "lu": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lu"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "code",
+     "severite",
+     "message"
+    ],
+    "title": "Anomalie"
+   },
+   "BBox": {
+    "properties": {
+     "page": {
+      "type": "integer",
+      "minimum": 1.0,
+      "title": "Page",
+      "description": "Numéro de page, à partir de 1"
+     },
+     "x0": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "X0"
+     },
+     "y0": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Y0"
+     },
+     "x1": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "X1"
+     },
+     "y1": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Y1"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "page",
+     "x0",
+     "y0",
+     "x1",
+     "y1"
+    ],
+    "title": "BBox",
+    "description": "Rectangle en coordonnées RELATIVES à la page (0 = haut/gauche, 1 = bas/droite).\n\nRelatives et non en pixels : indépendantes de la résolution (300 DPI au\ntraitement, autre taille à l'affichage), donc réutilisables telles quelles\npar la mémoire fournisseur et par l'écran React (multiplier par la taille\naffichée). Ce sont des coordonnées, pas des montants : `float` est correct."
+   },
+   "BlocTexte": {
+    "properties": {
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "texte": {
+      "type": "string",
+      "title": "Texte"
+     },
+     "confiance": {
+      "type": "number",
+      "title": "Confiance"
+     },
+     "bbox": {
+      "$ref": "#/components/schemas/BBox"
+     }
+    },
+    "type": "object",
+    "required": [
+     "page",
+     "texte",
+     "confiance",
+     "bbox"
+    ],
+    "title": "BlocTexte"
+   },
+   "Body_deposer_fichier_ocr_v1_documents__document_id__fichier_put": {
+    "properties": {
+     "fichier": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "Fichier"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fichier"
+    ],
+    "title": "Body_deposer_fichier_ocr_v1_documents__document_id__fichier_put"
+   },
+   "Champ_Annotated_Decimal__BeforeValidator__AfterValidator__PlainSerializer__WithJsonSchema__": {
+    "properties": {
+     "valeur": {
+      "type": "string",
+      "pattern": "^\\d{1,3}(\\.\\d{1,2})?$",
+      "title": "Valeur",
+      "examples": [
+       "19.00"
+      ]
+     },
+     "confiance": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confiance",
+      "description": "0..1 ; seuil VALIDE_AUTO : 0.85"
+     },
+     "source": {
+      "$ref": "#/components/schemas/SourceChamp"
+     },
+     "bbox": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BBox"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Zone de la VALEUR sur la page"
+     },
+     "texte_brut": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Texte Brut",
+      "description": "Texte OCR avant normalisation (audit)"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "valeur",
+     "confiance",
+     "source"
+    ],
+    "title": "Champ[Annotated[Decimal, BeforeValidator, AfterValidator, PlainSerializer, WithJsonSchema]]"
+   },
+   "Champ_Annotated_Decimal__BeforeValidator__AfterValidator__PlainSerializer__WithJsonSchema__AfterValidator__WithJsonSchema__": {
+    "properties": {
+     "valeur": {
+      "type": "string",
+      "pattern": "^\\d{1,12}(\\.\\d{1,3})?$",
+      "title": "Valeur",
+      "examples": [
+       "1.000"
+      ]
+     },
+     "confiance": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confiance",
+      "description": "0..1 ; seuil VALIDE_AUTO : 0.85"
+     },
+     "source": {
+      "$ref": "#/components/schemas/SourceChamp"
+     },
+     "bbox": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BBox"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Zone de la VALEUR sur la page"
+     },
+     "texte_brut": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Texte Brut",
+      "description": "Texte OCR avant normalisation (audit)"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "valeur",
+     "confiance",
+     "source"
+    ],
+    "title": "Champ[Annotated[Decimal, BeforeValidator, AfterValidator, PlainSerializer, WithJsonSchema, AfterValidator, WithJsonSchema]]"
+   },
+   "Champ_Annotated_str__BeforeValidator__AfterValidator__WithJsonSchema__": {
+    "properties": {
+     "valeur": {
+      "type": "string",
+      "title": "Valeur",
+      "description": "Matricule fiscal tunisien, ex. 1234567/A/P/M/000",
+      "examples": [
+       "1234567/A/P/M/000"
+      ]
+     },
+     "confiance": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confiance",
+      "description": "0..1 ; seuil VALIDE_AUTO : 0.85"
+     },
+     "source": {
+      "$ref": "#/components/schemas/SourceChamp"
+     },
+     "bbox": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BBox"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Zone de la VALEUR sur la page"
+     },
+     "texte_brut": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Texte Brut",
+      "description": "Texte OCR avant normalisation (audit)"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "valeur",
+     "confiance",
+     "source"
+    ],
+    "title": "Champ[Annotated[str, BeforeValidator, AfterValidator, WithJsonSchema]]"
+   },
+   "Champ_TypeDocument_": {
+    "properties": {
+     "valeur": {
+      "$ref": "#/components/schemas/TypeDocument"
+     },
+     "confiance": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confiance",
+      "description": "0..1 ; seuil VALIDE_AUTO : 0.85"
+     },
+     "source": {
+      "$ref": "#/components/schemas/SourceChamp"
+     },
+     "bbox": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BBox"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Zone de la VALEUR sur la page"
+     },
+     "texte_brut": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Texte Brut",
+      "description": "Texte OCR avant normalisation (audit)"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "valeur",
+     "confiance",
+     "source"
+    ],
+    "title": "Champ[TypeDocument]"
+   },
+   "Champ_date_": {
+    "properties": {
+     "valeur": {
+      "type": "string",
+      "format": "date",
+      "title": "Valeur"
+     },
+     "confiance": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confiance",
+      "description": "0..1 ; seuil VALIDE_AUTO : 0.85"
+     },
+     "source": {
+      "$ref": "#/components/schemas/SourceChamp"
+     },
+     "bbox": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BBox"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Zone de la VALEUR sur la page"
+     },
+     "texte_brut": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Texte Brut",
+      "description": "Texte OCR avant normalisation (audit)"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "valeur",
+     "confiance",
+     "source"
+    ],
+    "title": "Champ[date]"
+   },
+   "Champ_str_": {
+    "properties": {
+     "valeur": {
+      "type": "string",
+      "title": "Valeur"
+     },
+     "confiance": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confiance",
+      "description": "0..1 ; seuil VALIDE_AUTO : 0.85"
+     },
+     "source": {
+      "$ref": "#/components/schemas/SourceChamp"
+     },
+     "bbox": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BBox"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Zone de la VALEUR sur la page"
+     },
+     "texte_brut": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Texte Brut",
+      "description": "Texte OCR avant normalisation (audit)"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "valeur",
+     "confiance",
+     "source"
+    ],
+    "title": "Champ[str]"
+   },
+   "CodeAnomalie": {
+    "type": "string",
+    "enum": [
+     "CHAMP_OBLIGATOIRE_ABSENT",
+     "CONFIANCE_FAIBLE",
+     "EQUILIBRE_TTC",
+     "TVA_LIGNE_INCOHERENTE",
+     "TOTAL_TVA_INCOHERENT",
+     "TOTAL_HT_INCOHERENT",
+     "TAUX_TVA_INCONNU",
+     "FODEC_INCOHERENT",
+     "TIMBRE_ABSENT",
+     "TIMBRE_MONTANT_INATTENDU",
+     "NET_A_PAYER_INCOHERENT",
+     "MATRICULE_INVALIDE",
+     "MATRICULE_CLIENT_DIFFERENT",
+     "DATE_INVALIDE",
+     "DATE_FUTURE",
+     "DOUBLON_POSSIBLE",
+     "DEVISE_NON_GEREE",
+     "EXTRACTION_LLM"
+    ],
+    "title": "CodeAnomalie"
+   },
+   "Correction": {
+    "properties": {
+     "valeurs": {
+      "$ref": "#/components/schemas/FactureValeurs"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "valeurs"
+    ],
+    "title": "Correction"
+   },
+   "CreationDocument": {
+    "properties": {
+     "nom_fichier": {
+      "type": "string",
+      "maxLength": 255,
+      "minLength": 1,
+      "title": "Nom Fichier"
+     },
+     "mime_type": {
+      "type": "string",
+      "enum": [
+       "application/pdf",
+       "image/jpeg",
+       "image/png",
+       "image/webp",
+       "image/tiff",
+       "image/heic"
+      ],
+      "title": "Mime Type"
+     },
+     "taille_octets": {
+      "type": "integer",
+      "exclusiveMinimum": 0.0,
+      "title": "Taille Octets"
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "description": "SHA-256 hexadécimal du fichier, calculé par le client"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "nom_fichier",
+     "mime_type",
+     "taille_octets",
+     "sha256"
+    ],
+    "title": "CreationDocument"
+   },
+   "CreationReponse": {
+    "properties": {
+     "document": {
+      "$ref": "#/components/schemas/DocumentDetail"
+     },
+     "depot": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Depot"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Absent si le stockage n'accepte pas le dépôt direct : utiliser PUT …/fichier"
+     },
+     "existant": {
+      "type": "boolean",
+      "title": "Existant",
+      "description": "Même fichier déjà déposé par la société",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "document",
+     "depot"
+    ],
+    "title": "CreationReponse"
+   },
+   "Depot": {
+    "properties": {
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "methode": {
+      "type": "string",
+      "const": "PUT",
+      "title": "Methode",
+      "default": "PUT"
+     },
+     "entetes": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Entetes"
+     },
+     "expire_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expire Le"
+     }
+    },
+    "type": "object",
+    "required": [
+     "url",
+     "entetes",
+     "expire_le"
+    ],
+    "title": "Depot",
+    "description": "PUT `url` avec exactement `entetes`, puis POST …/depot-termine."
+   },
+   "DocumentDetail": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "statut": {
+      "$ref": "#/components/schemas/StatutDocument"
+     },
+     "nom_fichier": {
+      "type": "string",
+      "title": "Nom Fichier"
+     },
+     "cree_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Cree Le"
+     },
+     "fournisseur_matricule": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fournisseur Matricule"
+     },
+     "numero_facture": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Numero Facture"
+     },
+     "date_facture": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Facture"
+     },
+     "total_ttc": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total Ttc"
+     },
+     "confiance_min": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confiance Min"
+     },
+     "nb_anomalies": {
+      "type": "integer",
+      "title": "Nb Anomalies"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "mime_type": {
+      "type": "string",
+      "title": "Mime Type"
+     },
+     "taille_octets": {
+      "type": "integer",
+      "title": "Taille Octets"
+     },
+     "nb_pages": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nb Pages"
+     },
+     "tentatives": {
+      "type": "integer",
+      "title": "Tentatives"
+     },
+     "erreur": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Erreur"
+     },
+     "anomalies": {
+      "items": {
+       "$ref": "#/components/schemas/Anomalie"
+      },
+      "type": "array",
+      "title": "Anomalies"
+     },
+     "extraction": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FactureExtraite"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "correction": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FactureValeurs"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "valeurs": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FactureValeurs"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Valeurs courantes (correction sinon extraction) : point de départ du formulaire"
+     },
+     "pages": {
+      "items": {
+       "$ref": "#/components/schemas/PageDocument"
+      },
+      "type": "array",
+      "title": "Pages"
+     },
+     "url_original": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url Original"
+     },
+     "valide_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valide Le"
+     },
+     "valide_par": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valide Par"
+     },
+     "validation_forcee": {
+      "type": "boolean",
+      "title": "Validation Forcee"
+     },
+     "motif_forcage": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Motif Forcage"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "statut",
+     "nom_fichier",
+     "cree_le",
+     "fournisseur_matricule",
+     "numero_facture",
+     "date_facture",
+     "total_ttc",
+     "confiance_min",
+     "nb_anomalies",
+     "version",
+     "mime_type",
+     "taille_octets",
+     "nb_pages",
+     "tentatives",
+     "erreur",
+     "anomalies",
+     "extraction",
+     "correction",
+     "valeurs",
+     "pages",
+     "url_original",
+     "valide_le",
+     "valide_par",
+     "validation_forcee",
+     "motif_forcage"
+    ],
+    "title": "DocumentDetail"
+   },
+   "DocumentResume": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "statut": {
+      "$ref": "#/components/schemas/StatutDocument"
+     },
+     "nom_fichier": {
+      "type": "string",
+      "title": "Nom Fichier"
+     },
+     "cree_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Cree Le"
+     },
+     "fournisseur_matricule": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fournisseur Matricule"
+     },
+     "numero_facture": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Numero Facture"
+     },
+     "date_facture": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Facture"
+     },
+     "total_ttc": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total Ttc"
+     },
+     "confiance_min": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confiance Min"
+     },
+     "nb_anomalies": {
+      "type": "integer",
+      "title": "Nb Anomalies"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "statut",
+     "nom_fichier",
+     "cree_le",
+     "fournisseur_matricule",
+     "numero_facture",
+     "date_facture",
+     "total_ttc",
+     "confiance_min",
+     "nb_anomalies",
+     "version"
+    ],
+    "title": "DocumentResume"
+   },
+   "Erreur": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "anomalies": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/Anomalie"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Anomalies"
+     },
+     "document_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Document Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "message"
+    ],
+    "title": "Erreur",
+    "description": "Contenu de `detail` dans les réponses d'erreur : {\"detail\": {code, message, …}}."
+   },
+   "FactureExtraite": {
+    "properties": {
+     "type_document": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Champ_TypeDocument_"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "devise": {
+      "type": "string",
+      "const": "TND",
+      "title": "Devise",
+      "default": "TND"
+     },
+     "fournisseur_raison_sociale": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ocr_contracts__schemas__commun__Champ_Annotated_str__StringConstraints____1"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "fournisseur_matricule": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Champ_Annotated_str__BeforeValidator__AfterValidator__WithJsonSchema__"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "fournisseur_rne": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Champ_str_"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "client_matricule": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Champ_Annotated_str__BeforeValidator__AfterValidator__WithJsonSchema__"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "numero_facture": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ocr_contracts__schemas__commun__Champ_Annotated_str__StringConstraints____2"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "date_facture": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Champ_date_"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "date_echeance": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Champ_date_"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "lignes_tva": {
+      "items": {
+       "$ref": "#/components/schemas/LigneTVAExtraite"
+      },
+      "type": "array",
+      "maxItems": 10,
+      "title": "Lignes Tva"
+     },
+     "total_ht": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Champ_Annotated_Decimal__BeforeValidator__AfterValidator__PlainSerializer__WithJsonSchema__AfterValidator__WithJsonSchema__"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "fodec": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Champ_Annotated_Decimal__BeforeValidator__AfterValidator__PlainSerializer__WithJsonSchema__AfterValidator__WithJsonSchema__"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "total_tva": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Champ_Annotated_Decimal__BeforeValidator__AfterValidator__PlainSerializer__WithJsonSchema__AfterValidator__WithJsonSchema__"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "droit_consommation": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Champ_Annotated_Decimal__BeforeValidator__AfterValidator__PlainSerializer__WithJsonSchema__AfterValidator__WithJsonSchema__"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "timbre_fiscal": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Champ_Annotated_Decimal__BeforeValidator__AfterValidator__PlainSerializer__WithJsonSchema__AfterValidator__WithJsonSchema__"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "total_ttc": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Champ_Annotated_Decimal__BeforeValidator__AfterValidator__PlainSerializer__WithJsonSchema__AfterValidator__WithJsonSchema__"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "retenue_source_taux": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Champ_Annotated_Decimal__BeforeValidator__AfterValidator__PlainSerializer__WithJsonSchema__"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "retenue_source_montant": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Champ_Annotated_Decimal__BeforeValidator__AfterValidator__PlainSerializer__WithJsonSchema__AfterValidator__WithJsonSchema__"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "net_a_payer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Champ_Annotated_Decimal__BeforeValidator__AfterValidator__PlainSerializer__WithJsonSchema__AfterValidator__WithJsonSchema__"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "FactureExtraite"
+   },
+   "FactureValeurs": {
+    "properties": {
+     "type_document": {
+      "$ref": "#/components/schemas/TypeDocument",
+      "default": "FACTURE"
+     },
+     "devise": {
+      "type": "string",
+      "const": "TND",
+      "title": "Devise",
+      "default": "TND"
+     },
+     "fournisseur_raison_sociale": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 255,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fournisseur Raison Sociale"
+     },
+     "fournisseur_matricule": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Matricule fiscal tunisien, ex. 1234567/A/P/M/000",
+        "examples": [
+         "1234567/A/P/M/000"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fournisseur Matricule"
+     },
+     "fournisseur_rne": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 64
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fournisseur Rne"
+     },
+     "client_matricule": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Matricule fiscal tunisien, ex. 1234567/A/P/M/000",
+        "examples": [
+         "1234567/A/P/M/000"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Client Matricule",
+      "description": "Matricule du destinataire : doit être celui de la société"
+     },
+     "numero_facture": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 64,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Numero Facture"
+     },
+     "date_facture": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Facture"
+     },
+     "date_echeance": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Echeance"
+     },
+     "lignes_tva": {
+      "items": {
+       "$ref": "#/components/schemas/LigneTVA"
+      },
+      "type": "array",
+      "maxItems": 10,
+      "title": "Lignes Tva"
+     },
+     "total_ht": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^\\d{1,12}(\\.\\d{1,3})?$",
+        "examples": [
+         "1.000"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total Ht"
+     },
+     "fodec": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^\\d{1,12}(\\.\\d{1,3})?$",
+        "examples": [
+         "1.000"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fodec",
+      "description": "1 % du HT, inclus dans la base TVA"
+     },
+     "total_tva": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^\\d{1,12}(\\.\\d{1,3})?$",
+        "examples": [
+         "1.000"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total Tva"
+     },
+     "droit_consommation": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^\\d{1,12}(\\.\\d{1,3})?$",
+        "examples": [
+         "1.000"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Droit Consommation"
+     },
+     "timbre_fiscal": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^\\d{1,12}(\\.\\d{1,3})?$",
+        "examples": [
+         "1.000"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Timbre Fiscal"
+     },
+     "total_ttc": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^\\d{1,12}(\\.\\d{1,3})?$",
+        "examples": [
+         "1.000"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total Ttc"
+     },
+     "retenue_source_taux": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^\\d{1,3}(\\.\\d{1,2})?$",
+        "examples": [
+         "19.00"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Retenue Source Taux"
+     },
+     "retenue_source_montant": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^\\d{1,12}(\\.\\d{1,3})?$",
+        "examples": [
+         "1.000"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Retenue Source Montant"
+     },
+     "net_a_payer": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^\\d{1,12}(\\.\\d{1,3})?$",
+        "examples": [
+         "1.000"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Net A Payer"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "FactureValeurs"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "LancementTraitement": {
+    "properties": {
+     "use_llm": {
+      "type": "boolean",
+      "title": "Use Llm",
+      "description": "Autoriser le repli LLM local si activé",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "LancementTraitement"
+   },
+   "LigneTVA": {
+    "properties": {
+     "taux": {
+      "type": "string",
+      "pattern": "^\\d{1,3}(\\.\\d{1,2})?$",
+      "title": "Taux",
+      "examples": [
+       "19.00"
+      ]
+     },
+     "base_ht": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^\\d{1,12}(\\.\\d{1,3})?$",
+        "examples": [
+         "1.000"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Base Ht"
+     },
+     "montant_tva": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^\\d{1,12}(\\.\\d{1,3})?$",
+        "examples": [
+         "1.000"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Montant Tva"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "taux"
+    ],
+    "title": "LigneTVA",
+    "description": "Une ligne du récapitulatif TVA. Taux 0 = exonéré / suspendu."
+   },
+   "LigneTVAExtraite": {
+    "properties": {
+     "taux": {
+      "$ref": "#/components/schemas/Champ_Annotated_Decimal__BeforeValidator__AfterValidator__PlainSerializer__WithJsonSchema__"
+     },
+     "base_ht": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Champ_Annotated_Decimal__BeforeValidator__AfterValidator__PlainSerializer__WithJsonSchema__AfterValidator__WithJsonSchema__"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "montant_tva": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Champ_Annotated_Decimal__BeforeValidator__AfterValidator__PlainSerializer__WithJsonSchema__AfterValidator__WithJsonSchema__"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "taux"
+    ],
+    "title": "LigneTVAExtraite"
+   },
+   "PageDocument": {
+    "properties": {
+     "numero": {
+      "type": "integer",
+      "title": "Numero"
+     },
+     "largeur_px": {
+      "type": "integer",
+      "title": "Largeur Px"
+     },
+     "hauteur_px": {
+      "type": "integer",
+      "title": "Hauteur Px"
+     },
+     "source_texte": {
+      "$ref": "#/components/schemas/SourceTexte"
+     },
+     "url_image": {
+      "type": "string",
+      "title": "Url Image"
+     }
+    },
+    "type": "object",
+    "required": [
+     "numero",
+     "largeur_px",
+     "hauteur_px",
+     "source_texte",
+     "url_image"
+    ],
+    "title": "PageDocument"
+   },
+   "PageDocuments": {
+    "properties": {
+     "elements": {
+      "items": {
+       "$ref": "#/components/schemas/DocumentResume"
+      },
+      "type": "array",
+      "title": "Elements"
+     },
+     "curseur_suivant": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Curseur Suivant"
+     }
+    },
+    "type": "object",
+    "required": [
+     "elements",
+     "curseur_suivant"
+    ],
+    "title": "PageDocuments"
+   },
+   "ResultatRevalidation": {
+    "properties": {
+     "statut": {
+      "$ref": "#/components/schemas/StatutDocument"
+     },
+     "anomalies": {
+      "items": {
+       "$ref": "#/components/schemas/Anomalie"
+      },
+      "type": "array",
+      "title": "Anomalies"
+     },
+     "ecart_ttc": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ecart Ttc"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     }
+    },
+    "type": "object",
+    "required": [
+     "statut",
+     "anomalies",
+     "ecart_ttc",
+     "version"
+    ],
+    "title": "ResultatRevalidation"
+   },
+   "Severite": {
+    "type": "string",
+    "enum": [
+     "BLOQUANTE",
+     "AVERTISSEMENT"
+    ],
+    "title": "Severite"
+   },
+   "SourceChamp": {
+    "type": "string",
+    "enum": [
+     "PDF_NATIF",
+     "OCR",
+     "MODELE_FOURNISSEUR",
+     "LLM",
+     "CALCUL",
+     "MANUEL"
+    ],
+    "title": "SourceChamp"
+   },
+   "SourceTexte": {
+    "type": "string",
+    "enum": [
+     "PDF_NATIF",
+     "OCR"
+    ],
+    "title": "SourceTexte"
+   },
+   "StatutDocument": {
+    "type": "string",
+    "enum": [
+     "EN_ATTENTE_FICHIER",
+     "EN_FILE",
+     "EN_COURS",
+     "VALIDE_AUTO",
+     "A_VERIFIER",
+     "VALIDE",
+     "ERREUR"
+    ],
+    "title": "StatutDocument"
+   },
+   "TexteOCR": {
+    "properties": {
+     "blocs": {
+      "items": {
+       "$ref": "#/components/schemas/BlocTexte"
+      },
+      "type": "array",
+      "title": "Blocs"
+     }
+    },
+    "type": "object",
+    "required": [
+     "blocs"
+    ],
+    "title": "TexteOCR",
+    "description": "Texte OCR positionné : l'écran de validation lit le texte sous une zone\ntracée par le comptable pour préremplir le champ."
+   },
+   "TypeDocument": {
+    "type": "string",
+    "enum": [
+     "FACTURE",
+     "AVOIR"
+    ],
+    "title": "TypeDocument"
+   },
+   "Validation": {
+    "properties": {
+     "zones": {
+      "patternProperties": {
+       "^(type_document|fournisseur_raison_sociale|fournisseur_matricule|fournisseur_rne|client_matricule|numero_facture|date_facture|date_echeance|total_ht|fodec|total_tva|droit_consommation|timbre_fiscal|total_ttc|retenue_source_taux|retenue_source_montant|net_a_payer|lignes_tva\\.\\d{1,3}(\\.\\d{1,2})?\\.(taux|base_ht|montant_tva))$": {
+        "$ref": "#/components/schemas/BBox"
+       }
+      },
+      "type": "object",
+      "title": "Zones",
+      "description": "Zones désignées à la main sur l'image pour les champs corrigés"
+     },
+     "forcer": {
+      "type": "boolean",
+      "title": "Forcer",
+      "default": false
+     },
+     "motif": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000,
+        "minLength": 5
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Motif"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "Validation"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "ocr_contracts__schemas__commun__Champ_Annotated_str__StringConstraints____1": {
+    "properties": {
+     "valeur": {
+      "type": "string",
+      "maxLength": 255,
+      "minLength": 1,
+      "title": "Valeur"
+     },
+     "confiance": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confiance",
+      "description": "0..1 ; seuil VALIDE_AUTO : 0.85"
+     },
+     "source": {
+      "$ref": "#/components/schemas/SourceChamp"
+     },
+     "bbox": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BBox"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Zone de la VALEUR sur la page"
+     },
+     "texte_brut": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Texte Brut",
+      "description": "Texte OCR avant normalisation (audit)"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "valeur",
+     "confiance",
+     "source"
+    ],
+    "title": "Champ[Annotated[str, StringConstraints]]"
+   },
+   "ocr_contracts__schemas__commun__Champ_Annotated_str__StringConstraints____2": {
+    "properties": {
+     "valeur": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Valeur"
+     },
+     "confiance": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confiance",
+      "description": "0..1 ; seuil VALIDE_AUTO : 0.85"
+     },
+     "source": {
+      "$ref": "#/components/schemas/SourceChamp"
+     },
+     "bbox": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BBox"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Zone de la VALEUR sur la page"
+     },
+     "texte_brut": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Texte Brut",
+      "description": "Texte OCR avant normalisation (audit)"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "valeur",
+     "confiance",
+     "source"
+    ],
+    "title": "Champ[Annotated[str, StringConstraints]]"
+   }
+  }
+ }
+}

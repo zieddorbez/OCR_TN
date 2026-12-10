@@ -1,0 +1,260 @@
+# Services du module OCR.
+#
+# À combiner avec le compose principal de l'application :
+#   docker compose -f docker-compose.yml -f ocr/docker/docker-compose.ocr.yml --profile infra up -d
+#
+# Ou seul, pour développer / tester le module :
+#   docker compose -f docker/docker-compose.ocr.yml --env-file .env --profile infra up -d --build
+#
+# Profils :
+#   (aucun)  ocr-worker seul : CLOUD, Redis / stockage S3 / Postgres sont des services managés
+#   infra    + redis, seaweedfs (S3), storage-init, postgres : poste de dev / auto-hébergement
+#   api      + API FastAPI autonome sur 127.0.0.1:8000 (développement)
+#   llm      + ollama et le téléchargement du modèle Qwen2.5-7B (repli LLM optionnel)
+#
+# Si votre compose principal fournit déjà Postgres et Redis, n'activez pas `infra`
+# et pointez OCR_DATABASE_URL / OCR_BROKER_URL vers eux.
+
+name: compta-ocr
+
+x-ocr-env: &ocr-env
+  OCR_ENVIRONMENT: ${OCR_ENVIRONMENT:-local}
+  OCR_LOG_LEVEL: ${OCR_LOG_LEVEL:-INFO}
+  OCR_LOG_JSON: ${OCR_LOG_JSON:-true}
+  OCR_BROKER_URL: ${OCR_BROKER_URL:-redis://redis:6379/0}
+  OCR_ALLOW_INSECURE_BROKER: ${OCR_ALLOW_INSECURE_BROKER:-false}
+  OCR_DATABASE_URL: ${OCR_DATABASE_URL:-postgresql+psycopg://compta:compta@postgres:5432/compta}
+  OCR_STORAGE_BACKEND: s3
+  OCR_S3_BUCKET: ${OCR_S3_BUCKET:-compta-ocr}
+  OCR_S3_REGION: ${OCR_S3_REGION:-us-east-1}
+  OCR_S3_ENDPOINT_URL: ${OCR_S3_ENDPOINT_URL:-http://seaweedfs:8333}
+  OCR_S3_PUBLIC_ENDPOINT_URL: ${OCR_S3_PUBLIC_ENDPOINT_URL:-http://localhost:8333}
+  OCR_S3_ADDRESSING_STYLE: ${OCR_S3_ADDRESSING_STYLE:-path}
+  OCR_S3_ACCESS_KEY_ID: ${OCR_S3_ACCESS_KEY_ID:-}
+  OCR_S3_SECRET_ACCESS_KEY: ${OCR_S3_SECRET_ACCESS_KEY:-}
+  OCR_S3_SERVER_SIDE_ENCRYPTION: ${OCR_S3_SERVER_SIDE_ENCRYPTION:-none}
+  OCR_CPU_THREADS: ${OCR_CPU_THREADS:-2}
+  OCR_TASK_SOFT_TIME_LIMIT: ${OCR_TASK_SOFT_TIME_LIMIT:-240}
+  OCR_TASK_TIME_LIMIT: ${OCR_TASK_TIME_LIMIT:-300}
+  OCR_PRECHARGER_MODELES: ${OCR_PRECHARGER_MODELES:-true}
+  OCR_DET_LIMIT_SIDE_LEN: ${OCR_DET_LIMIT_SIDE_LEN:-2560}
+  OCR_LLM_ENABLED: ${OCR_LLM_ENABLED:-false}
+  OCR_OLLAMA_BASE_URL: ${OCR_OLLAMA_BASE_URL:-http://ollama:11434}
+  OCR_OLLAMA_MODEL: ${OCR_OLLAMA_MODEL:-qwen2.5:7b-instruct}
+
+services:
+  # -------------------------------------------------------------------------
+  ocr-worker:
+    image: ${OCR_IMAGE:-compta/ocr-worker}:${OCR_IMAGE_TAG:-dev}
+    build:
+      context: ..
+      dockerfile: docker/ocr-worker.Dockerfile
+      target: runtime
+      args:
+        MODELS_SOURCE: ${OCR_MODELS_SOURCE:-download}
+    environment: *ocr-env
+    command:
+      - celery
+      - --app
+      - ocr_worker.celery_app
+      - worker
+      - --queues
+      - ocr
+      - --concurrency
+      - ${OCR_WORKER_CONCURRENCY:-2}
+      - --loglevel
+      - INFO
+      - --without-gossip
+      - --without-mingle
+      - --without-heartbeat
+    depends_on:
+      ocr-migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+        required: false
+      storage-init:
+        condition: service_completed_successfully
+        required: false
+    tmpfs:
+      - /tmp:size=512m
+    # Délai de grâce >= OCR_TASK_TIME_LIMIT : les factures en cours se terminent.
+    stop_grace_period: 330s
+    restart: unless-stopped
+    deploy:
+      # Mise à l'échelle horizontale : `docker compose up --scale ocr-worker=3`.
+      resources:
+        limits:
+          cpus: "${OCR_WORKER_CPUS:-4}"
+          memory: ${OCR_WORKER_MEMORY:-6g}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    networks: [ocr]
+
+  # Migrations du schéma `ocr` (Alembic, verrou consultatif : plusieurs
+  # exécutions simultanées sont sans danger). En cloud : même commande, lancée
+  # comme job / init container avant le déploiement des workers.
+  ocr-migrate:
+    image: ${OCR_IMAGE:-compta/ocr-worker}:${OCR_IMAGE_TAG:-dev}
+    environment:
+      OCR_DATABASE_URL: ${OCR_DATABASE_URL:-postgresql+psycopg://compta:compta@postgres:5432/compta}
+    command: ["python", "-m", "ocr_contracts.db.migrate", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+    restart: "no"
+    networks: [ocr]
+
+  # -------------------------------------------------------------------------
+  # API autonome (développement / déploiement séparé). En intégration, l'API
+  # comptable monte le routeur `ocr_api` et ce service n'est pas lancé.
+  ocr-api:
+    profiles: [api]
+    build:
+      context: ..
+      dockerfile: docker/ocr-api.Dockerfile
+    image: ${OCR_API_IMAGE:-compta/ocr-api}:${OCR_IMAGE_TAG:-dev}
+    environment:
+      <<: *ocr-env
+      # « entetes » : X-Societe-Id fourni par le client. DÉVELOPPEMENT UNIQUEMENT.
+      OCR_AUTH: ${OCR_AUTH:-entetes}
+      OCR_CORS_ORIGINES: ${OCR_CORS_ORIGINES:-["http://localhost:5173","capacitor://localhost","https://localhost"]}
+      OCR_TAILLE_MAX_MO: ${OCR_TAILLE_MAX_MO:-20}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      ocr-migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+        required: false
+      storage-init:
+        condition: service_completed_successfully
+        required: false
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    networks: [ocr]
+
+  # -------------------------------------------------------------------------
+  redis:
+    profiles: [infra]
+    image: redis:7.4-alpine
+    # noeviction : Redis ne doit JAMAIS supprimer des messages de la file.
+    command: >-
+      redis-server --appendonly yes --appendfsync everysec
+      --maxmemory 256mb --maxmemory-policy noeviction
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    networks: [ocr]
+
+  seaweedfs:
+    profiles: [infra]
+    image: chrislusf/seaweedfs:4.57
+    entrypoint: ["/bin/sh", "/entrypoint-ocr.sh"]
+    environment:
+      S3_ACCESS_KEY: ${OCR_S3_ACCESS_KEY_ID:?Définir OCR_S3_ACCESS_KEY_ID dans .env}
+      S3_SECRET_KEY: ${OCR_S3_SECRET_ACCESS_KEY:?Définir OCR_S3_SECRET_ACCESS_KEY dans .env}
+    volumes:
+      - ./seaweedfs/entrypoint.sh:/entrypoint-ocr.sh:ro
+      - seaweedfs-data:/data
+    ports:
+      # Exposé pour les URL pré-signées lues par le navigateur (dev uniquement).
+      - "127.0.0.1:8333:8333"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/healthz || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    restart: unless-stopped
+    networks: [ocr]
+
+  storage-init:
+    profiles: [infra]
+    image: ${OCR_IMAGE:-compta/ocr-worker}:${OCR_IMAGE_TAG:-dev}
+    environment: *ocr-env
+    command: ["sh", "-c", "python -m ocr_worker.storage ensure-bucket && python -m ocr_worker.storage selftest"]
+    depends_on:
+      seaweedfs:
+        condition: service_healthy
+    restart: "no"
+    networks: [ocr]
+
+  postgres:
+    profiles: [infra]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-compta}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans .env}
+      POSTGRES_DB: ${POSTGRES_DB:-compta}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "127.0.0.1:5432:5432"
+    restart: unless-stopped
+    networks: [ocr]
+
+  # -------------------------------------------------------------------------
+  ollama:
+    profiles: [llm]
+    image: ollama/ollama:latest
+    volumes:
+      - ollama-models:/root/.ollama
+    environment:
+      OLLAMA_KEEP_ALIVE: 30m
+      OLLAMA_NUM_PARALLEL: "1"
+    # Décommenter si un GPU NVIDIA est disponible (fortement recommandé pour 7B) :
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks: [ocr]
+
+  ollama-init:
+    profiles: [llm]
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama", "pull", "${OCR_OLLAMA_MODEL:-qwen2.5:7b-instruct}"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
+    networks: [ocr]
+
+volumes:
+  redis-data:
+  seaweedfs-data:
+  postgres-data:
+  ollama-models:
+
+networks:
+  ocr:
+    name: compta-ocr

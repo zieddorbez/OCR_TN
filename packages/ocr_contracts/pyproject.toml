@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ocr-contracts"
+version = "0.1.0"
+description = "Contrats partagés (schémas, noms de tâches, clés de stockage) entre l'API comptable et le worker OCR."
+requires-python = ">=3.11"
+# Volontairement léger : ce paquet est installé dans l'API principale,
+# il ne doit tirer ni OpenCV ni PaddleOCR.
+dependencies = [
+    "pydantic>=2.9,<3",
+]
+
+[project.optional-dependencies]
+# Modèles SQLAlchemy (API et worker).
+db = ["SQLAlchemy>=2.0.36,<2.1"]
+# Exécution des migrations (driver synchrone psycopg 3).
+migrations = ["SQLAlchemy>=2.0.36,<2.1", "alembic>=1.14,<2", "psycopg[binary]>=3.2,<4"]
+# Client de stockage objet S3 (API et worker).
+s3 = ["boto3>=1.36,<2"]
+dev = ["pytest>=8", "ruff"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["ocr_contracts"]
+# Les migrations (env.py, gabarit .mako, versions/) sont livrées dans le paquet.
+artifacts = ["ocr_contracts/db/migrations/**"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint.per-file-ignores]
+"ocr_contracts/db/migrations/**" = ["E501"]
+"tests/**" = ["E501"]

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ocr-worker"
+version = "0.1.0"
+description = "Worker Celery de lecture OCR des factures fournisseurs tunisiennes."
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "ocr-contracts[db,migrations,s3]",
+    "celery[redis]>=5.5,<6",
+    "pydantic>=2.9,<3",
+    "pydantic-settings>=2.5,<3",
+    "python-json-logger>=3.1,<5",
+    "pymupdf>=1.26",
+    "pillow>=10",
+    "pillow-heif>=0.18",  # photos HEIC (iPhone) via Capacitor
+    "numpy>=2.0,<3",
+    "httpx>=0.27,<1",
+    # PaddleOCR tire paddlex[ocr-core] -> opencv-contrib-python (non headless,
+    # d'où libgl1 dans l'image). Ne PAS ajouter opencv-python-headless :
+    # deux paquets fournissant `cv2` se marchent dessus.
+    "paddleocr>=3.8,<3.9",
+    # `paddlepaddle` (CPU) ou `paddlepaddle-gpu` est installé séparément par le
+    # Dockerfile (argument PADDLE_SPEC), car la variante dépend du matériel.
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov", "ruff", "mypy"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["ocr_worker"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["E501"]
