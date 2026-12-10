@@ -1,0 +1,132 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.11"
+  PADDLE_SPEC: "paddlepaddle==3.3.1" # identique à docker/ocr-worker.Dockerfile
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  lint:
+    name: Lint Python (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install ruff
+      - run: |
+          for d in packages/ocr_contracts ocr-worker ocr-api; do
+            echo "::group::$d"; (cd "$d" && ruff check .); echo "::endgroup::"
+          done
+
+  contrats:
+    name: Tests ocr_contracts (+ migrations PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: compta
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: compta_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U compta" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Base jetable du service : les tests la remettent à zéro.
+      OCR_TEST_DATABASE_URL: postgresql+psycopg://compta:test@localhost:5432/compta_test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: packages/ocr_contracts/pyproject.toml
+      - run: pip install -e "packages/ocr_contracts[migrations,s3,dev]"
+      - run: pytest packages/ocr_contracts -q
+      # Les modèles SQLAlchemy et les migrations Alembic ne divergent pas.
+      - run: python -m ocr_contracts.db.migrate --url "$OCR_TEST_DATABASE_URL" upgrade && python -m ocr_contracts.db.migrate --url "$OCR_TEST_DATABASE_URL" check
+
+  worker-api:
+    name: Tests worker + API (PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: compta
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: compta_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U compta" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      OCR_TEST_DATABASE_URL: postgresql+psycopg://compta:test@localhost:5432/compta_test
+    steps:
+      - uses: actions/checkout@v5
+      - name: Bibliothèques système (OpenCV, Paddle)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libgomp1
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            packages/ocr_contracts/pyproject.toml
+            ocr-worker/pyproject.toml
+            ocr-api/pyproject.toml
+      - name: Dépendances
+        run: |
+          pip install "$PADDLE_SPEC"
+          pip install -e "packages/ocr_contracts[db,migrations,s3,dev]" -e "ocr-worker[dev]" -e "ocr-api[dev]"
+      # Le test d'OCR réel (test_paddle_reel) est ignoré : modèles absents ici,
+      # il tourne dans l'image Docker du worker.
+      - name: Tests du worker
+        run: pytest ocr-worker -q -rs
+      - name: Tests de l'API
+        run: pytest ocr-api -q
+      - name: Schéma OpenAPI à jour (source des types TypeScript)
+        run: |
+          python ocr-web/scripts/exporter_openapi.py > ocr-web/openapi.json
+          git diff --exit-code -- ocr-web/openapi.json \
+            || { echo "::error::openapi.json périmé : python ocr-web/scripts/exporter_openapi.py > ocr-web/openapi.json && npm run gen:api"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openapi
+          path: ocr-web/openapi.json
+
+  web:
+    name: Frontend (typecheck, tests, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ocr-web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ocr-web/package-lock.json
+      - run: npm ci
+      - name: Types générés à jour
+        run: |
+          npm run gen:api
+          git diff --exit-code -- src/api/schema.gen.ts \
+            || { echo "::error::schema.gen.ts périmé : npm run gen:api"; exit 1; }
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:demo

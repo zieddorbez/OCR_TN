@@ -1,5 +1,7 @@
 # Module OCR – factures fournisseurs (Tunisie)
 
+[![CI](https://github.com/zieddorbez/OCR_TN/actions/workflows/ci.yml/badge.svg)](https://github.com/zieddorbez/OCR_TN/actions/workflows/ci.yml)
+
 Worker auto-hébergé qui lit, structure et valide les factures fournisseurs
 (PDF natifs, scans, photos Capacitor). Déployable en local, sur serveur ou
 dans le cloud avec la même image (voir `docs/deploiement-cloud.md`).
@@ -44,6 +46,19 @@ Profil `llm` en plus pour Ollama + Qwen2.5-7B (GPU recommandé).
 Documentation : `docs/deploiement-cloud.md`, `docs/modele-donnees.md`, `docs/extraction-validation.md`, `docs/api.md`, `docs/frontend.md`.
 
 ## Tests
+
+L'intégration continue (`.github/workflows/ci.yml`) lance, à chaque push sur `main` et
+sur chaque pull request :
+
+| Job | Contenu |
+|---|---|
+| `lint` | `ruff check` sur les trois paquets Python |
+| `contrats` | tests `ocr_contracts` + migrations sur PostgreSQL 17, `migrate check` (modèles = migrations) |
+| `worker-api` | tests du worker et de l'API sur PostgreSQL ; vérifie que `openapi.json` est à jour |
+| `web` | types générés à jour, `typecheck`, Vitest, build de la démo |
+
+Le test d'OCR réel (`test_paddle_reel`) est ignoré en CI : il demande les modèles
+PaddleOCR et tourne dans l'image Docker du worker.
 
 ```bash
 pip install -e "packages/ocr_contracts[migrations,dev]"
