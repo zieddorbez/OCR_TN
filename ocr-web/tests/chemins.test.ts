@@ -33,6 +33,8 @@ it("normalise le matricule saisi avec séparateurs", () => {
   const f = formulaireDepuisValeurs(documentDetail().valeurs);
   f.simples.fournisseur_matricule = "1234567/a/b/m/000";
   expect(valeursDepuisFormulaire(f).valeurs.fournisseur_matricule).toBe("1234567ABM000");
+  f.simples.fournisseur_matricule = "012325J/A/M/000";
+  expect(valeursDepuisFormulaire(f).valeurs.fournisseur_matricule).toBe("0012325JAM000");
 });
 
 it("équilibre en direct avec tolérance de 5 millimes", () => {

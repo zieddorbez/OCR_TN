@@ -29,7 +29,7 @@ def test_formes_imprimees(texte):
 @pytest.mark.parametrize(
     "texte",
     [
-        "123456/A/P/M/000",  # 6 chiffres
+        "12345/A/P/M/000",  # 5 chiffres
         "12345678/A/P/M/000",  # 8 chiffres
         "1234567/A/X/M/000",  # code TVA inconnu
         "1234567/A/P/Z/000",  # code catégorie inconnu
@@ -41,6 +41,11 @@ def test_formes_imprimees(texte):
 def test_formes_refusees(texte):
     with pytest.raises(MatriculeInvalide):
         normaliser_matricule(texte)
+
+
+@pytest.mark.parametrize("texte", ["012325J/A/M/000", "012325 J A M 000", "012325JAM000"])
+def test_six_chiffres_zero_de_tete_omis(texte):
+    assert normaliser_matricule(texte) == "0012325JAM000"
 
 
 def test_formatage_et_identifiant_court():

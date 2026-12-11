@@ -116,6 +116,55 @@ def test_desequilibre_detecte():
     assert CodeAnomalie.EQUILIBRE_TTC in codes
 
 
+# Totaux en colonnes (libellés sur une ligne, montants dessous), comme sur les
+# factures éditées par WinDev ; données fictives.
+ENTETE_COLONNES = [
+    (0.05, [("ATELIER DU SAHEL SARL", 0.08, 0.5)]),
+    (0.08, [("Code TVA 012345K/A/M/000", 0.17, 0.36)]),   # 6 chiffres : zéro omis
+    (0.20, [("FACTURE N°: 8812", 0.04, 0.26)]),
+    (0.24, [("Sousse , Le", 0.05, 0.16), ("15/06/2026", 0.16, 0.25)]),
+    (0.25, [("CODE TVA :", 0.54, 0.63), ("7654321BAM000", 0.70, 0.85)]),
+]
+TOTAUX_COLONNES = [
+    (0.80, [("TOTAL HT", 0.07, 0.15), ("FODEC", 0.23, 0.29), ("BASE TVA", 0.36, 0.45),
+            ("TOTAL TVA 19%", 0.49, 0.62), ("Timbre Fiscal", 0.65, 0.76), ("Total TTC", 0.81, 0.91)]),
+    (0.815, [("2 000,000", 0.07, 0.155), ("20,000", 0.225, 0.29), ("2 020,000", 0.36, 0.45),
+             ("383,800", 0.51, 0.59), ("1,000", 0.68, 0.72), ("2 404,800", 0.83, 0.93)]),
+]
+
+
+def test_totaux_en_colonnes_base_tva_distincte_et_tva_dessous():
+    r = extraire(resultat(page([*ENTETE_COLONNES, *TOTAUX_COLONNES], source=SourceTexte.PDF_NATIF)),
+                 ContexteExtraction(matricule_societe=SOCIETE))
+    v = valeurs(r)
+    # « BASE TVA » n'est plus pris pour le total TVA ; la TVA 19 % est lue sous son libellé.
+    assert v["lignes_tva.19.montant_tva"] == Decimal("383.800")
+    assert v["total_tva"] == Decimal("383.800")
+    assert (v["total_ht"], v["fodec"], v["timbre_fiscal"], v["total_ttc"]) == (
+        Decimal("2000.000"), Decimal("20.000"), Decimal("1.000"), Decimal("2404.800"))
+    assert r.equilibre
+    # Matricule imprimé sur 6 chiffres, complété ; client reconnu par le matricule de la société
+    assert v["fournisseur_matricule"] == "0012345KAM000"
+    assert 0.85 <= r.facture.fournisseur_matricule.confiance < 0.97
+    assert v["client_matricule"] == SOCIETE
+    # « Sousse , Le » suivi de la date : libellé de date, plus le repli à 0,6
+    assert v["date_facture"] == date(2026, 6, 15) and r.facture.date_facture.confiance > 0.85
+
+
+def test_libelles_base_tva_et_date_lieu():
+    from ocr_worker.extraction.lexique import libelles_presents
+    from ocr_worker.extraction.normalize import normaliser_texte
+
+    def cles(texte):
+        return [c for c, _ in libelles_presents(normaliser_texte(texte))]
+
+    assert cles("BASE TVA") == ["base_tva"] and cles("Assiette de la TVA") == ["base_tva"]
+    assert "total_tva" in cles("TOTAL TVA 19%") and "total_tva" in cles("TVA 7 %")
+    assert "date_facture" in cles("Tunis, le 30/11/2026") and "date_facture" in cles("Ariana , Le")
+    assert "date_facture" not in cles("Livré le 12/05/2026")
+    assert "date_facture" not in cles("Arrêtée la présente facture à la somme de")
+
+
 def test_client_et_fournisseur_sans_matricule_societe():
     r = extraire(_scan(TOTAUX_TABLEAU), ContexteExtraction())
     assert r.facture.fournisseur_matricule.valeur == "1234567APM000"

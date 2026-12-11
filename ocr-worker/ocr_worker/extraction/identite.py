@@ -17,7 +17,7 @@ from ocr_worker.extraction.normalize import corriger_confusions, trouver_dates
 # corrige aussi les 7 premiers et 3 derniers caractères capturés.
 _MF = re.compile(
     r"(?<![A-Za-z0-9])"
-    r"(?P<num>[0-9OIl]{7})\s?[/.\-]?\s?"
+    r"(?P<num>[0-9OIl]{6,7})\s?[/.\-]?\s?"  # 6 : zéro de tête omis à l'impression
     r"(?P<cle>[A-Za-z])\s?[/.\-]?\s?"
     r"(?P<tva>[A-Za-z])\s?[/.\-]?\s?"
     r"(?P<cat>[A-Za-z])\s?[/.\-]?\s?"
@@ -88,6 +88,8 @@ def extraire_matricules(
             "matricule" in v.libelles for v in index.meme_ligne(bloc) if v.bbox.x1 <= bloc.bbox.x0
         )
         base = (0.97 if libelle else 0.88) * bloc.confiance
+        if brut.replace(" ", "")[6:7].isalpha():
+            base *= 0.95  # 6 chiffres complétés : interprétation, légère décote
         est_client = (societe_court is not None and mf[:8] == societe_court) or (
             societe_court is None and _contexte_client(index, bloc)
         )

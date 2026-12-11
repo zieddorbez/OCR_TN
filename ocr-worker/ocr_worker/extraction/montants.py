@@ -109,7 +109,9 @@ def extraire_lignes_tva(
     Une ligne est retenue si :
     - elle porte un taux en vigueur (19, 13, 7, 0…) ;
     - ET soit deux montants (base, TVA) cohérents (base × t ou base × 1,01 × t),
-      soit un seul montant avec un libellé « TVA » sur la ligne.
+      soit un seul montant avec un libellé « TVA » sur la ligne,
+      soit, sans montant sur la ligne, un seul montant juste sous le libellé
+      « TVA t % » (tableau de totaux en colonnes).
     Les lignes d'articles (« Classeurs (TVA 7 %) 20 5,000 100,000 ») ont plus
     de deux montants sans paire cohérente : écartées. FODEC (1 %) et retenue
     (1,5 %) sont exclues par leur libellé.
@@ -149,6 +151,17 @@ def extraire_lignes_tva(
                 )
                 score = s
                 break
+        if ligne is None and not montants and a_libelle_tva:
+            # Totaux en colonnes (« TOTAL TVA 19% » au-dessus de « 2 598,614 ») :
+            # montant lu juste en dessous du libellé.
+            dessous = [
+                c for c in index.valeurs_pres_de(bloc, lire_montants, max_droite=0)
+                if c.origine == "dessous"
+            ]
+            if len(dessous) == 1:
+                c = dessous[0]
+                score = c.score
+                ligne = LigneTVALue(cand_taux, None, Candidat(c.valeur, score, c.bbox, c.texte_brut, "tva"))
         if ligne is None and len(montants) == 1 and a_libelle_tva:
             m, b = montants[0]
             score = SCORE_TVA_SEUL * conf

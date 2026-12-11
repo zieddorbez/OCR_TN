@@ -178,8 +178,10 @@ export function valeursDepuisFormulaire(f: Formulaire): ResultatConversion {
   };
   const texte = (v: string) => v.trim() || null;
   const matricule = (chemin: string, v: string) => {
-    const t = v.replace(/[\s/.-]/g, "").toUpperCase();
+    let t = v.replace(/[\s/.-]/g, "").toUpperCase();
     if (!t) return null;
+    // Zéro de tête omis à l'impression (« 012325J/A/M/000 ») : complété à 7 chiffres.
+    if (/^\d{6}[A-Z]{3}\d{3}$/.test(t)) t = `0${t}`;
     if (!MATRICULE.test(t)) erreurs[chemin] = "Format attendu : 1234567A/A/M/000";
     return t;
   };

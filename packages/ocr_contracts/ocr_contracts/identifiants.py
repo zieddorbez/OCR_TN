@@ -29,8 +29,10 @@ MATRICULE_CANONIQUE_SQL: Final = "^[0-9]{7}[A-Z][ABDNP][CEMNP][0-9]{3}$"
 
 # Forme imprimée : séparateurs usuels entre les blocs, espaces tolérés.
 _SEP = r"[\s/.\-]*"
+# Le zéro de tête est parfois omis à l'impression (« 012325J/A/M/000 ») : 6 chiffres
+# acceptés, complétés à 7.
 _MATRICULE_IMPRIME = re.compile(
-    rf"^(?P<num>\d{{7}}){_SEP}(?P<cle>[A-Za-z]){_SEP}(?P<tva>[A-Za-z]){_SEP}"
+    rf"^(?P<num>\d{{6,7}}){_SEP}(?P<cle>[A-Za-z]){_SEP}(?P<tva>[A-Za-z]){_SEP}"
     rf"(?P<cat>[A-Za-z]){_SEP}(?P<etab>\d{{3}})$"
 )
 # Certaines factures n'impriment que l'identifiant court « 1234567/A ».
@@ -42,7 +44,9 @@ class MatriculeInvalide(ValueError):
 
 
 def normaliser_matricule(texte: str) -> str:
-    """'1234567/A/P/M/000' | '1234567 APM 000' | '1234567APM000' -> '1234567APM000'."""
+    """'1234567/A/P/M/000' | '1234567 APM 000' | '1234567APM000' -> '1234567APM000'.
+
+    '012325J/A/M/000' (6 chiffres, zéro de tête omis) -> '0012325JAM000'."""
     m = _MATRICULE_IMPRIME.match(texte.strip())
     if not m:
         raise MatriculeInvalide(f"format de matricule fiscal non reconnu : {texte!r}")
@@ -51,7 +55,7 @@ def normaliser_matricule(texte: str) -> str:
         raise MatriculeInvalide(f"code TVA inconnu {tva!r} (attendu : A, P, B, D ou N)")
     if cat not in CODES_CATEGORIE:
         raise MatriculeInvalide(f"code catégorie inconnu {cat!r} (attendu : M, P, C, N ou E)")
-    return f"{m['num']}{cle}{tva}{cat}{m['etab']}"
+    return f"{m['num'].zfill(7)}{cle}{tva}{cat}{m['etab']}"
 
 
 def identifiant_court(texte: str) -> str | None:

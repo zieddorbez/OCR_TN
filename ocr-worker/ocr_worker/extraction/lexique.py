@@ -69,6 +69,12 @@ LIBELLES: Final[tuple[Libelle, ...]] = (
         "net_a_payer",
         (_B + r"net\s+a\s+(payer|regler)", _B + r"montant\s+a\s+payer", r"الصافي\s+للدفع"),
     ),
+    # « Base TVA » / « Assiette TVA » : montant de l'assiette, PAS le total TVA
+    # (tableau de totaux en colonnes : TOTAL HT | FODEC | BASE TVA | TOTAL TVA 19%).
+    Libelle(
+        "base_tva",
+        (_B + r"(base|assiette)\s+(de\s+(la\s+)?)?(t\s?v\s?a|imposable)" + _E, r"قاعده\s+الاداء"),
+    ),
     Libelle(
         "total_tva",
         (
@@ -81,6 +87,8 @@ LIBELLES: Final[tuple[Libelle, ...]] = (
             _B + r"hors\s+tax",
             _B + r"(code|n|num|numero|matricule|id)\s+t\s?v\s?a" + _E,
             _B + r"assujetti",
+            _B + r"(base|assiette)\s+(de\s+(la\s+)?)?t\s?v\s?a" + _E,
+            r"قاعده\s+الاداء",
         ),
     ),
     Libelle(
@@ -117,8 +125,17 @@ LIBELLES: Final[tuple[Libelle, ...]] = (
     ),
     Libelle(
         "date_facture",
-        (_B + r"date(\s+(de\s+)?(la\s+)?(facture|facturation|emission))?" + _E, r"التاريخ", r"تاريخ"),
-        exclusions=(_B + r"echeance", r"الاستحقاق", _B + r"livraison"),
+        (
+            _B + r"date(\s+(de\s+)?(la\s+)?(facture|facturation|emission))?" + _E,
+            # « Tunis, le 30/11/2026 » / « Ariana , Le » (date dans le bloc ou à sa droite)
+            _B + r"[a-z]{3,}\s+le(?=\s*$|\s+\d)",
+            r"التاريخ",
+            r"تاريخ",
+        ),
+        exclusions=(
+            _B + r"echeance", r"الاستحقاق", _B + r"livraison",
+            _B + r"(livre|livree|livres|livrees|commande|commandee|imprime|edite|expedie)\s+le" + _E,
+        ),
     ),
     Libelle(
         "rne",
@@ -138,7 +155,7 @@ PAR_CLE: Final = {lib.cle: lib for lib in LIBELLES}
 # Libellés dont la valeur est un montant (servent à la fois à la recherche
 # spatiale et à arrêter la recherche « à droite » sur le libellé suivant).
 LIBELLES_MONTANT: Final = (
-    "total_ht", "fodec", "total_tva", "droit_consommation", "timbre_fiscal",
+    "total_ht", "fodec", "base_tva", "total_tva", "droit_consommation", "timbre_fiscal",
     "total_ttc", "retenue_source", "net_a_payer",
 )
 
