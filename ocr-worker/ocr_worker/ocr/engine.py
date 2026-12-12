@@ -83,12 +83,15 @@ class PaddleBackends:
             text_det_limit_type="max",
             text_det_limit_side_len=settings.det_limit_side_len,
             cpu_threads=settings.cpu_threads,
+            enable_mkldnn=settings.mkldnn,
         )
         self._orientation = DocImgOrientationClassification(
-            model_name=MODELE_ORIENTATION, device="cpu", cpu_threads=settings.cpu_threads
+            model_name=MODELE_ORIENTATION, device="cpu", cpu_threads=settings.cpu_threads,
+            enable_mkldnn=settings.mkldnn,
         )
         self._arabe = TextRecognition(
-            model_name=MODELE_REC_ARABE, device="cpu", cpu_threads=settings.cpu_threads
+            model_name=MODELE_REC_ARABE, device="cpu", cpu_threads=settings.cpu_threads,
+            enable_mkldnn=settings.mkldnn,
         )
 
     def orientation(self, image: np.ndarray) -> tuple[int, float]:

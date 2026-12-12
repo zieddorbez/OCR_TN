@@ -76,6 +76,10 @@ class Settings(BaseSettings):
     # Plus grand côté de l'image donnée au DÉTECTEUR de texte (vitesse CPU vs
     # petits caractères). À ajuster sur un échantillon de vraies factures.
     det_limit_side_len: int = Field(default=2560, ge=960, le=4096)
+    # oneDNN (MKL-DNN) : accélère PaddleOCR sur CPU, mais paddlepaddle 3.3 plante
+    # avec sur certains processeurs. Désactivé par défaut ; OCR_MKLDNN=true pour
+    # le réactiver là où il a été vérifié.
+    mkldnn: bool = False
 
     # --- Modèles --------------------------------------------------------------
     # False : le worker démarre sans charger PaddleOCR (tests d'infra, image

@@ -143,3 +143,32 @@ def test_outils_texte():
     assert ecriture("Total TTC 1 190,780") is Ecriture.LATIN
     assert proportion_arabe("123") == 0.0
     assert chiffres_ascii("١٢٣٫٤ ۵۶") == "123٫4 56"
+
+
+def test_onednn_desactive_par_defaut_et_transmis(monkeypatch):
+    """oneDNN plante avec paddlepaddle 3.3 sur certains CPU : désactivé sauf OCR_MKLDNN=true,
+    et transmis aux trois modèles PaddleOCR."""
+    import sys
+    import types
+
+    from ocr_worker.config import Settings
+    from ocr_worker.ocr.engine import PaddleBackends
+
+    vus: list[tuple[str, object]] = []
+
+    def faux(nom):
+        return lambda **kw: vus.append((nom, kw.get("enable_mkldnn")))
+
+    module = types.SimpleNamespace(
+        PaddleOCR=faux("PaddleOCR"), TextRecognition=faux("TextRecognition"),
+        DocImgOrientationClassification=faux("DocImgOrientationClassification"),
+    )
+    monkeypatch.setitem(sys.modules, "paddleocr", module)
+    monkeypatch.delenv("OCR_MKLDNN", raising=False)
+    PaddleBackends(Settings())
+    assert [m for _, m in vus] == [False, False, False]
+    vus.clear()
+    monkeypatch.setenv("OCR_MKLDNN", "true")
+    PaddleBackends(Settings())
+    assert sorted(n for n, _ in vus) == ["DocImgOrientationClassification", "PaddleOCR", "TextRecognition"]
+    assert [m for _, m in vus] == [True, True, True]
